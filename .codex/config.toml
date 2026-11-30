@@ -63,6 +63,7 @@ enabled = true
 "plugins.gradle.org" = "allow"
 
 # Azure
+"pkgs.dev.azure.com" = "allow"
 "ssh.dev.azure.com" = "allow"
 "vs-ssh.visualstudio.com" = "allow"
 

@@ -38,7 +38,6 @@ export NPM_CONFIG_CACHE=/workspace/cache/npm
 
 # Atlassian
 export TWG_CONFIG_DIR=/workspace/local/.config/twg
-export TWG_AGENT_DEFAULTS=1
 
 # Git
 [ "$(git config --global --get user.name 2>/dev/null || true)" = "${GIT_USER_NAME}" ] || git config --global user.name "${GIT_USER_NAME}"

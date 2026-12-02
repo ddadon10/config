@@ -39,6 +39,9 @@ export NPM_CONFIG_CACHE=/workspace/cache/npm
 # Atlassian
 export TWG_CONFIG_DIR=/workspace/local/.config/twg
 
+# Azure
+export AZURE_CONFIG_DIR=/workspace/local/.azure
+
 # Git
 [ "$(git config --global --get user.name 2>/dev/null || true)" = "${GIT_USER_NAME}" ] || git config --global user.name "${GIT_USER_NAME}"
 [ "$(git config --global --get user.email 2>/dev/null || true)" = "${GIT_USER_EMAIL}" ] || git config --global user.email "${GIT_USER_EMAIL}"

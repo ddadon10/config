@@ -63,9 +63,11 @@ enabled = true
 "plugins.gradle.org" = "allow"
 
 # Azure
+"dev.azure.com" = "allow"
 "pkgs.dev.azure.com" = "allow"
 "ssh.dev.azure.com" = "allow"
 "vs-ssh.visualstudio.com" = "allow"
+"*.visualstudio.com" = "allow"
 
 # Atlassian
 # See: https://atlassian.github.io/twg-cli/agents/skills/#network-allowlist

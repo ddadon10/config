@@ -137,10 +137,7 @@ RUN <<EOF
     rm -rf /var/lib/apt/lists/*
 EOF
 
-RUN <<EOF
-    curl -fsSL 'https://azurecliprod.blob.core.windows.net/$root/deb_install.sh' | bash
-    az extension add --name azure-devops --system
-EOF
+RUN curl -fsSL 'https://azurecliprod.blob.core.windows.net/$root/deb_install.sh' | bash
 
 RUN <<EOF
     curl -fsSL https://teamwork-graph.atlassian.com/cli/install | bash -s -- --install-dir /usr/local/bin --skip-login --skip-skills --yes

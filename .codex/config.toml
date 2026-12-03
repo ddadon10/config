@@ -9,6 +9,7 @@ approvals_reviewer = "auto_review"
 sandbox_mode = "workspace-write"
 check_for_update_on_startup = false
 suppress_unstable_features_warning = true
+project_doc_fallback_filenames = ["CLAUDE.md"]
 
 [agents]
 max_concurrent_threads_per_session = 8

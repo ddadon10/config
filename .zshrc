@@ -9,7 +9,7 @@ fi
 
 # dev starts a development container.
 dev() {
-  [[ $# == 1 && $1 =~ ^[a-z0-9]+$ ]] || { printf 'Usage: dev <customer>\n' >&2; return 1; }
+  [[ $# == 1 && $1 =~ ^[a-z0-9]+$ ]] || { printf 'Usage: dev <name>\n' >&2; return 1; }
   local network="network-$1"
   local workspace="workspace-$1"
   local dev_web_port

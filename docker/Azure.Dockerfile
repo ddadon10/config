@@ -32,13 +32,13 @@ RUN <<EOF
     case "$(uname -m)" in
         x86_64)
             arch="amd64"
-            version="v0.51.0"
-            checksum="c3752ad51a5a4015a113819c4eeb6e55a4d0e4b8e652494797532f6fc8161dd7"
+            version="v0.60.0"
+            checksum="5a85507b091a02d5891c90c2265d94f3ceb87b37bd9104f463fb919e7d71c53d"
             ;;
         aarch64)
             arch="arm64"
-            version="v0.51.0"
-            checksum="3ee05c82e5f9198928a4e86133608ba6a2c10a2244d6a7789e820f78319d640c"
+            version="v0.60.0"
+            checksum="02f77292730706f30448a7ed30024558505b889a8d04d0a33fbb89ee9a1d3acc"
             ;;
         *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
     esac

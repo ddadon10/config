@@ -58,11 +58,13 @@
     },
     {
       "matchPackageNames": ["lima-vm/lima"],
-      "groupName": "Lima"
+      "groupName": "Lima",
+      "minimumReleaseAge": "14 days"
     },
     {
       "matchPackageNames": ["derailed/k9s"],
-      "groupName": "k9s"
+      "groupName": "k9s",
+      "minimumReleaseAge": "14 days"
     }
   ]
 }

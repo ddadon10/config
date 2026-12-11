@@ -15,9 +15,7 @@ project_doc_fallback_filenames = ["CLAUDE.md"]
 max_concurrent_threads_per_session = 8
 
 [features]
-apps = false
-image_generation = false
-plugins = false
+tui_dots = true
 runtime_metrics = true
 default_mode_request_user_input = true
 apply_patch_streaming_events = true

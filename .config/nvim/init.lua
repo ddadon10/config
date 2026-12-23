@@ -214,20 +214,26 @@ flash.setup({
     modes = { char = { multi_line = false, autohide = true, highlight = { backdrop = false } } },
 })
 
+-- Read-only mode and protected files
 local readonly = true
 local before_readonly = {}
-local editing_group = vim.api.nvim_create_augroup('ConfigEditing', { clear = true })
+local readonly_group = vim.api.nvim_create_augroup('ConfigReadonly', { clear = true })
 
-local function lock_file_buffer(buf)
+local function apply_readonly_mode(buf, enabled)
     local bo = vim.bo[buf]
-    if bo.buftype ~= '' or not bo.modifiable or vim.api.nvim_buf_get_name(buf) == '' then return end
-
-    before_readonly[buf] = bo.readonly
-    bo.readonly, bo.modifiable = true, false
+    if enabled then
+        if not vim.api.nvim_buf_is_loaded(buf) or bo.buftype ~= '' or not bo.modifiable then return end
+        if vim.api.nvim_buf_get_name(buf) == '' then return end
+        before_readonly[buf] = bo.readonly
+        bo.readonly, bo.modifiable = true, false
+    elseif before_readonly[buf] ~= nil then
+        bo.readonly, bo.modifiable = before_readonly[buf], true
+        before_readonly[buf] = nil
+    end
 end
 
 vim.api.nvim_create_autocmd('BufReadPost', {
-    group = editing_group,
+    group = readonly_group,
     pattern = {
         '/go/pkg/mod/**',
         '*/node_modules/**',
@@ -242,27 +248,18 @@ vim.api.nvim_create_autocmd('BufReadPost', {
 })
 
 vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile' }, {
-    group = editing_group,
-    callback = function(args) if readonly then lock_file_buffer(args.buf) end end,
+    group = readonly_group,
+    callback = function(args) apply_readonly_mode(args.buf, readonly) end,
 })
 
 vim.api.nvim_create_autocmd('BufWipeout', {
-    group = editing_group,
+    group = readonly_group,
     callback = function(args) before_readonly[args.buf] = nil end,
 })
 
 local function toggle_readonly()
     readonly = not readonly
-    if readonly then
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-            if vim.api.nvim_buf_is_loaded(buf) then lock_file_buffer(buf) end
-        end
-    else
-        for buf, was_readonly in pairs(before_readonly) do
-            vim.bo[buf].readonly, vim.bo[buf].modifiable = was_readonly, true
-        end
-        before_readonly = {}
-    end
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do apply_readonly_mode(buf, readonly) end
     vim.cmd('redrawstatus')
     vim.notify(readonly and 'Read-only mode' or 'Edit mode')
 end

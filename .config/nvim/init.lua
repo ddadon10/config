@@ -175,6 +175,8 @@ vim.api.nvim_create_autocmd('ColorSchemePre', {
         require('gruvbox').setup({
             overrides = {
                 CursorLine = { bg = pal[bg .. '0_soft'] },
+                FlashCurrent = { link = 'FlashMatch' },
+                FlashLabel = { link = 'IncSearch' },
                 IncSearch = { bg = pal[accent .. '_purple'], fg = pal[bg .. '0'], reverse = false },
                 LspReferenceRead = { bg = pal[bg .. '2'], fg = pal[accent .. '_blue'] },
                 LspReferenceText = { bg = pal[bg .. '2'], fg = pal[accent .. '_purple'] },

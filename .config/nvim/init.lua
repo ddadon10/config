@@ -208,6 +208,7 @@ MiniIcons.tweak_lsp_kind('replace')
 require('mini.bufremove').setup()
 require('mini.pairs').setup()
 
+-- Flash navigation
 local flash = require('flash')
 flash.setup({
     highlight = { backdrop = false },
@@ -261,7 +262,6 @@ local function toggle_readonly()
     readonly = not readonly
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do apply_readonly_mode(buf, readonly) end
     vim.cmd('redrawstatus')
-    vim.notify(readonly and 'Read-only mode' or 'Edit mode')
 end
 
 -- Layout
@@ -1004,7 +1004,7 @@ vim.keymap.set('n', '<Leader>c', 'gcc', { desc = 'Toggle Line Comment', remap = 
 vim.keymap.set('x', '<Leader>c', 'gc', { desc = 'Toggle Comment', remap = true })
 vim.keymap.set('n', '<Leader>d', diff_buffer, { desc = 'Diff Buffer' })
 vim.keymap.set({ 'n', 'x' }, '<Leader>f', function() vim.lsp.buf.format() end, { desc = 'Format' })
-vim.keymap.set('n', '<Leader>r', toggle_readonly, { desc = 'Toggle Session Read-Only' })
+vim.keymap.set('n', '<Leader>r', toggle_readonly, { desc = 'Toggle Read-Only' })
 vim.keymap.set('n', '<Leader>s', '<cmd>write<cr>', { desc = 'Save Buffer' })
 vim.keymap.set('n', 'qq', '<cmd>wqall<cr>', { desc = 'Save all buffers and quit Neovim' })
 vim.keymap.set('n', '{', '<cmd>bprevious<cr>', { desc = 'Previous buffer' })

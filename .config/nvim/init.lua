@@ -1,10 +1,10 @@
 -- Options
 vim.g.loaded_netrw = 1
 vim.g.loaded_netrwPlugin = 1
-vim.g.qs_highlight_on_keys = { 'f', 'F', 't', 'T' }
 vim.o.breakindent = true
 vim.o.completeitemalign = 'kind,abbr,menu'
 vim.o.completeopt = 'menu,menuone,noselect,fuzzy'
+vim.o.cursorline = true
 vim.o.expandtab = true
 vim.o.fillchars = 'eob: '
 vim.o.foldenable = false
@@ -96,6 +96,7 @@ vim.api.nvim_create_autocmd({ 'BufLeave', 'FocusLost', 'QuitPre', 'VimSuspend' }
 -- Plugins
 local plugins = {
     { src = 'https://github.com/ellisonleao/gruvbox.nvim', name = 'gruvbox.nvim' },
+    { src = 'https://github.com/folke/flash.nvim', name = 'flash.nvim' },
     { src = 'https://github.com/ibhagwan/fzf-lua', name = 'fzf-lua' },
     { src = 'https://github.com/lewis6991/gitsigns.nvim', name = 'gitsigns.nvim' },
     { src = 'https://github.com/neovim/nvim-lspconfig', name = 'nvim-lspconfig' },
@@ -105,7 +106,6 @@ local plugins = {
     { src = 'https://github.com/nvim-treesitter/nvim-treesitter', name = 'nvim-treesitter' },
     { src = 'https://github.com/stevearc/aerial.nvim', name = 'aerial.nvim' },
     { src = 'https://github.com/stevearc/quicker.nvim', name = 'quicker.nvim' },
-    { src = 'https://github.com/unblevable/quick-scope', name = 'quick-scope' },
 }
 
 if vim.env.DEV_IMAGE_BUILD == '1' then
@@ -174,12 +174,11 @@ vim.api.nvim_create_autocmd('ColorSchemePre', {
 
         require('gruvbox').setup({
             overrides = {
+                CursorLine = { bg = pal[bg .. '0_soft'] },
                 IncSearch = { bg = pal[accent .. '_purple'], fg = pal[bg .. '0'], reverse = false },
                 LspReferenceRead = { bg = pal[bg .. '2'], fg = pal[accent .. '_blue'] },
                 LspReferenceText = { bg = pal[bg .. '2'], fg = pal[accent .. '_purple'] },
                 LspReferenceWrite = { bg = pal[bg .. '2'], fg = pal[accent .. '_red'] },
-                QuickScopePrimary = { bold = true, fg = pal[accent .. '_purple'], underline = true },
-                QuickScopeSecondary = { fg = pal[accent .. '_yellow'], underline = true },
                 MiniTablineCurrent = { bg = pal[bg .. '2'], fg = pal[accent .. '_yellow'] },
                 MiniTablineFill = { bg = pal[bg .. '0_soft'] },
                 MiniTablineHidden = { fg = pal.gray },
@@ -209,8 +208,26 @@ MiniIcons.tweak_lsp_kind('replace')
 require('mini.bufremove').setup()
 require('mini.pairs').setup()
 
+local flash = require('flash')
+flash.setup({
+    highlight = { backdrop = false },
+    modes = { char = { multi_line = false, autohide = true, highlight = { backdrop = false } } },
+})
+
+local readonly = true
+local before_readonly = {}
+local editing_group = vim.api.nvim_create_augroup('ConfigEditing', { clear = true })
+
+local function lock_file_buffer(buf)
+    local bo = vim.bo[buf]
+    if bo.buftype ~= '' or not bo.modifiable or vim.api.nvim_buf_get_name(buf) == '' then return end
+
+    before_readonly[buf] = bo.readonly
+    bo.readonly, bo.modifiable = true, false
+end
+
 vim.api.nvim_create_autocmd('BufReadPost', {
-    group = vim.api.nvim_create_augroup('ConfigEditing', { clear = true }),
+    group = editing_group,
     pattern = {
         '/go/pkg/mod/**',
         '*/node_modules/**',
@@ -218,14 +235,36 @@ vim.api.nvim_create_autocmd('BufReadPost', {
         '/usr/lib/go-*/**',
         '/usr/share/nvim/runtime/**',
     },
-    command = 'setlocal readonly nomodifiable',
+    callback = function(args)
+        before_readonly[args.buf] = nil
+        vim.bo[args.buf].readonly, vim.bo[args.buf].modifiable = true, false
+    end,
+})
+
+vim.api.nvim_create_autocmd({ 'BufReadPost', 'BufNewFile' }, {
+    group = editing_group,
+    callback = function(args) if readonly then lock_file_buffer(args.buf) end end,
+})
+
+vim.api.nvim_create_autocmd('BufWipeout', {
+    group = editing_group,
+    callback = function(args) before_readonly[args.buf] = nil end,
 })
 
 local function toggle_readonly()
-    if vim.bo.buftype ~= '' then return end
-    local locked = vim.bo.readonly or not vim.bo.modifiable
-    vim.bo.readonly, vim.bo.modifiable = not locked, locked
+    readonly = not readonly
+    if readonly then
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if vim.api.nvim_buf_is_loaded(buf) then lock_file_buffer(buf) end
+        end
+    else
+        for buf, was_readonly in pairs(before_readonly) do
+            vim.bo[buf].readonly, vim.bo[buf].modifiable = was_readonly, true
+        end
+        before_readonly = {}
+    end
     vim.cmd('redrawstatus')
+    vim.notify(readonly and 'Read-only mode' or 'Edit mode')
 end
 
 -- Layout
@@ -870,16 +909,6 @@ local function lsp_opts(title, jump1)
     }
 end
 
-local function accept_command_line()
-    if vim.fn.getcmdtype() == '/' or vim.fn.getcmdtype() == '?' then
-        vim.schedule(function()
-            vim.cmd.nohlsearch()
-            vim.cmd('echo')
-        end)
-    end
-    return '<CR>'
-end
-
 local function toggle_symbol_highlight()
     if #vim.lsp.get_clients({ bufnr = 0, method = 'textDocument/documentHighlight' }) == 0 then return end
 
@@ -914,9 +943,9 @@ end
 
 -- Keymap
 vim.keymap.set({ 'n', 'x' }, 'd', '"_d', { desc = 'Delete without copying' })
-vim.keymap.set('n', 's', '/', { desc = 'Search forward' })
-vim.keymap.set('n', 'S', '?', { desc = 'Search backward' })
-vim.keymap.set('c', '<CR>', accept_command_line, { desc = 'Accept command and clear search highlight', expr = true })
+vim.keymap.set({ 'n', 'x', 'o' }, 's', flash.jump, { desc = 'Flash Jump' })
+vim.keymap.set({ 'n', 'x', 'o' }, 'S', flash.treesitter, { desc = 'Flash Treesitter' })
+vim.keymap.set('o', 'r', flash.remote, { desc = 'Remote Flash' })
 vim.keymap.set('n', '<A-h>', '<C-w>h', { desc = 'Move to left window' })
 vim.keymap.set('n', '<A-j>', '<C-w>j', { desc = 'Move to lower window' })
 vim.keymap.set('n', '<A-k>', '<C-w>k', { desc = 'Move to upper window' })
@@ -978,7 +1007,7 @@ vim.keymap.set('n', '<Leader>c', 'gcc', { desc = 'Toggle Line Comment', remap = 
 vim.keymap.set('x', '<Leader>c', 'gc', { desc = 'Toggle Comment', remap = true })
 vim.keymap.set('n', '<Leader>d', diff_buffer, { desc = 'Diff Buffer' })
 vim.keymap.set({ 'n', 'x' }, '<Leader>f', function() vim.lsp.buf.format() end, { desc = 'Format' })
-vim.keymap.set('n', '<Leader>r', toggle_readonly, { desc = 'Toggle Read-Only' })
+vim.keymap.set('n', '<Leader>r', toggle_readonly, { desc = 'Toggle Session Read-Only' })
 vim.keymap.set('n', '<Leader>s', '<cmd>write<cr>', { desc = 'Save Buffer' })
 vim.keymap.set('n', 'qq', '<cmd>wqall<cr>', { desc = 'Save all buffers and quit Neovim' })
 vim.keymap.set('n', '{', '<cmd>bprevious<cr>', { desc = 'Previous buffer' })

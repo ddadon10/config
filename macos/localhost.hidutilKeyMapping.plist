@@ -1,8 +1,8 @@
-<!-- Map Right Cmd to F1 -->
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Map Right Cmd to F14 -->
 <!-- To save in ~/Library/LaunchAgents for persistence across reboot  -->
 <!-- See: https://developer.apple.com/library/archive/technotes/tn2450 -->
 <!-- See: https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html -->
-<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -17,7 +17,7 @@
             "UserKeyMapping": [
                 {
                     "HIDKeyboardModifierMappingSrc":0x7000000E7,
-                    "HIDKeyboardModifierMappingDst":0x70000003A,
+                    "HIDKeyboardModifierMappingDst":0x700000069,
                 }
             ]       
         }</string>

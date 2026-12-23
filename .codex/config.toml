@@ -118,4 +118,5 @@ delete_forward_word = []
 kill_whole_line = "alt-k"
 
 [tui.keymap.global]
+leader = "f14"
 toggle_fast_mode = "alt-s"

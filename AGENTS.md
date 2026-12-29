@@ -20,14 +20,14 @@
 
 # Request-Specific Instructions
 
-## Plan
+## ExecPlan
 
-When I ask you to plan, preserve every stated requirement, constraint, and exclusion. Write a self-contained,
-outcome-focused plan that a reader with only the current working tree can implement. Resolve material design decisions,
-name the exact files and interfaces involved, and include verifiable milestones, validation criteria, expected results,
-and recovery guidance. Include code or configuration excerpts only where needed to eliminate ambiguity.
+When I ask you to write an ExecPlan, preserve every stated requirement, constraint, and exclusion. Write a
+self-contained, outcome-focused ExecPlan that a reader with only the current working tree can implement. Resolve material
+design decisions, name the exact files and interfaces involved, and include verifiable milestones, validation criteria,
+expected results, and recovery guidance. Include code or configuration excerpts only where needed to eliminate ambiguity.
 
-Choose a short name that identifies the task, format it as `UPPER_SNAKE_CASE`, and save the plan as
+Choose a short name that identifies the task, format it as `UPPER_SNAKE_CASE`, and save the ExecPlan as
 `{TASK_NAME}_EXECPLAN.md`. Do not begin implementation unless I ask you to. The ExecPlan must contain these sections
 in order:
 
@@ -37,10 +37,14 @@ in order:
 4. `Findings and Decisions` records discoveries, evidence, decisions, validation results, outcomes, and lessons learned.
 5. `Audit Log` records every change made elsewhere in the ExecPlan, stating when it occurred, what changed, and why.
 
-When implementing the plan, treat it as the living source of truth and keep it current at every stopping point. Whenever
-the `Audit Log` is updated, automatically create a local commit containing the ExecPlan and all task-related changes
-covered by the update, with a clear message and description. Stage only task-related changes, never include unrelated
-user changes, and never push. After compaction, reread the entire ExecPlan and inspect the working tree before continuing.
+When implementing an ExecPlan, treat it as the living source of truth and keep it current at every stopping point.
+Whenever the `Audit Log` is updated, automatically create a local commit containing the ExecPlan and all task-related
+changes covered by the update, with a clear message and description. Stage only task-related changes, never include
+unrelated user changes, and never push. After compaction, reread the entire ExecPlan and inspect the working tree before
+continuing.
+
+Use this workflow only when I explicitly ask for an ExecPlan. Requests to “plan,” “make a plan,” or “write a plan” do not
+trigger this workflow.
 
 ## Explore
 

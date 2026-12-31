@@ -2,8 +2,8 @@
 set -euo pipefail
 
 if [[ ${1:-} == "--install" ]]; then
-  lima_version="v2.3.0"
-  lima_sha256="b7af444bd8f91d3c307477e562f2cf3bd7595d62b9429185e4fa841563578cfc"
+  lima_version="v2.3.2"
+  lima_sha256="40fcf4757d218735382c25ac69b82eb6cff87e85f55eb476352372080d92cf51"
   lima_archive="lima-${lima_version#v}-Darwin-arm64.tar.gz"
   lima_url="https://github.com/lima-vm/lima/releases/download/${lima_version}/${lima_archive}"
   curl -fsSLo "${lima_archive}" "${lima_url}"
